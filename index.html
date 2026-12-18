@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZALE — Get Your Sales at Zale's</title>
+  <meta name="description" content="Get your sales at Zale's. Curated Amazon finds with clean presentations and direct Amazon checkout." />
+  <link rel="canonical" href="https://zale.sale/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://zale.sale/" />
+  <meta property="og:title" content="ZALE — Get Your Sales at Zale's" />
+  <meta property="og:description" content="Curated Amazon deals with clean presentations and direct Amazon checkout." />
+  <meta property="og:image" content="https://zale.sale/assets/prod-jacket.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ZALE — Get Your Sales at Zale's" />
+  <meta name="twitter:description" content="Curated Amazon deals with clean presentations and direct Amazon checkout." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Utility Promo Bar (Dark Charcoal) -->
+  <div class="utility-bar" role="region" aria-label="Store announcement">
+    <div class="container utility-inner">
+      <div class="utility-left">
+        <a href="#catalog" class="utility-tag">AMAZON EDIT</a>
+        <a href="#how-it-works" class="utility-tag">DAILY DROPS</a>
+      </div>
+      <div class="utility-center">
+        <span>Curated Amazon deals updated daily — direct checkout on Amazon.</span>
+        <a href="#catalog" class="utility-link">Learn more</a>
+      </div>
+      <div class="utility-right">
+        <span class="utility-locale">US · EN</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Navigation -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <!-- Plain Wordmark Placeholder (Logo removed for now) -->
+      <a href="#top" class="brand-wordmark" aria-label="Zale Home">ZALE</a>
+
+      <!-- Centered Sentence-Case Nav Links -->
+      <nav class="main-nav" aria-label="Primary navigation">
+        <button class="nav-link active" data-nav-filter="All">Shop All</button>
+        <button class="nav-link" data-nav-filter="Tech">Tech</button>
+        <button class="nav-link" data-nav-filter="Outdoor & Carry">Outdoor &amp; Carry</button>
+        <button class="nav-link" data-nav-filter="Home">Home</button>
+        <button class="nav-link" data-nav-filter="Under $50">Under $50</button>
+        <a href="#how-it-works" class="nav-link">About Zale</a>
+      </nav>
+
+      <!-- Right Utility Icons -->
+      <div class="header-actions">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search"
+            aria-label="Search curated products"
+          />
+        </div>
+
+        <button class="icon-btn saved-btn" id="openSavedBtn" aria-label="Open saved items">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span class="saved-badge" id="savedCount">0</span>
+        </button>
+
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-nav" id="mobileNav" hidden>
+      <div class="container mobile-nav-inner">
+        <button class="mobile-nav-link" data-nav-filter="All">Shop All</button>
+        <button class="mobile-nav-link" data-nav-filter="Tech">Tech</button>
+        <button class="mobile-nav-link" data-nav-filter="Outdoor & Carry">Outdoor &amp; Carry</button>
+        <button class="mobile-nav-link" data-nav-filter="Home">Home</button>
+        <button class="mobile-nav-link" data-nav-filter="Under $50">Under $50</button>
+        <a href="#how-it-works" class="mobile-nav-link">About Zale</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sub-Header Strip (Exact North Face Style) -->
+  <div class="sub-header">
+    <div class="container sub-header-inner">
+      <span class="sub-header-tagline">CURATED AMAZON FINDS</span>
+      <div class="sub-header-pills">
+        <button class="dark-pill-btn" data-nav-filter="Tech">Best Tech</button>
+        <button class="dark-pill-btn" data-nav-filter="Outdoor & Carry">Top Gear</button>
+        <button class="dark-pill-btn" data-nav-filter="Under $50">Under $50 Deals</button>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- Exact 50/50 Two-Color Split Hero (Dark Charcoal Left + Studio Gray Right) -->
+    <section class="hero-split" aria-label="Featured Hero">
+      <div class="hero-left">
+        <div class="hero-left-inner">
+          <p class="hero-kicker">LIMITED TIME PICKS | DIRECT ON AMAZON</p>
+          <h1 class="hero-title">Get your sales<br />at Zale's.</h1>
+          <p class="hero-copy">
+            Save on hand-picked tech, gear, and everyday essentials with clean presentations.
+            When you're ready to buy, head straight to Amazon with one click.
+          </p>
+          <div class="hero-actions">
+            <a href="#catalog" class="btn btn-white">Shop Limited Time Sales</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="hero-price-badge" aria-label="Featured deal price $149, originally $220">
+          <span class="badge-sale">$149</span>
+          <span class="badge-orig">$220</span>
+        </div>
+        <img
+          src="assets/prod-jacket.jpg"
+          alt="Featured Alpine 3L Technical Shell Jacket deal"
+          class="hero-right-img"
+        />
+      </div>
+    </section>
+
+    <!-- Editorial Intro Band (Light Gray #F5F5F5) -->
+    <section class="promo-band" id="catalog">
+      <div class="container promo-band-inner">
+        <div class="promo-band-copy">
+          <p class="mono-kicker">TODAY'S CURATED EDIT | UPDATED DAILY</p>
+          <h2 class="promo-band-title">Hand-picked Amazon deals, presented cleanly.</h2>
+        </div>
+        <div class="promo-band-action">
+          <label class="sort-wrap">
+            <span class="sr-only">Sort products</span>
+            <select id="sortSelect" class="sort-select">
+              <option value="featured">Sort: Featured</option>
+              <option value="discount">Sort: Biggest Discount</option>
+              <option value="price-asc">Sort: Price Low to High</option>
+              <option value="price-desc">Sort: Price High to Low</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Grid Section (Tight North Face Spacing) -->
+    <section class="catalog-section" aria-label="Curated products">
+      <div class="container">
+        <!-- Category Tabs + Count -->
+        <div class="catalog-toolbar">
+          <div class="filter-tabs" role="tablist" aria-label="Filter products by category">
+            <button class="filter-tab active" data-filter="All" role="tab" aria-selected="true">All Deals</button>
+            <button class="filter-tab" data-filter="Tech" role="tab" aria-selected="false">Tech</button>
+            <button class="filter-tab" data-filter="Outdoor & Carry" role="tab" aria-selected="false">Outdoor &amp; Carry</button>
+            <button class="filter-tab" data-filter="Home" role="tab" aria-selected="false">Home</button>
+            <button class="filter-tab" data-filter="Under $50" role="tab" aria-selected="false">Under $50</button>
+          </div>
+          <span class="results-count" id="resultsCount">8 products</span>
+        </div>
+
+        <!-- Tight-Gap Product Grid -->
+        <div class="product-grid" id="productGrid"></div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState" hidden>
+          <h3>No matching finds</h3>
+          <p>Try clearing your search or switching categories to view all active Zale deals.</p>
+          <button class="btn btn-dark" id="resetFiltersBtn">Show All Deals</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full-Bleed Alpine Banner Strip (TNF XPLR Pass Style) -->
+    <section class="feature-strip" aria-label="Direct Amazon Checkout">
+      <img src="assets/hero-left.jpg" alt="Alpine dusk backdrop" class="feature-strip-bg" loading="lazy" />
+      <div class="feature-strip-scrim" aria-hidden="true"></div>
+      <div class="container feature-strip-inner">
+        <div class="feature-strip-copy">
+          <p class="mono-kicker mono-kicker--light">ZERO MIDDLEMAN · AMAZON PRIME ELIGIBLE</p>
+          <h2 class="feature-strip-title">Browse clean on Zale.<br />Check out fast on Amazon.</h2>
+          <p class="feature-strip-sub">Every product links directly to Amazon so you get full buyer protection and fast shipping.</p>
+        </div>
+        <div class="feature-strip-actions">
+          <button class="btn btn-outline-white" data-nav-filter="All">Browse All Deals</button>
+          <button class="btn btn-outline-white" data-nav-filter="Under $50">Under $50</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="how-section" id="how-it-works" aria-labelledby="howHeading">
+      <div class="container">
+        <p class="mono-kicker">HOW IT WORKS</p>
+        <h2 id="howHeading" class="how-heading">Simple curated shopping.</h2>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">01</span>
+            <h3 class="step-title">Hand-Picked Daily</h3>
+            <p class="step-text">We filter out thousands of noisy listings and feature only high-rated items with real discounts.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">02</span>
+            <h3 class="step-title">Clean Presentations</h3>
+            <p class="step-text">Click any product to see studio visuals, key specs, and Zale's quick take before buying.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">03</span>
+            <h3 class="step-title">Buy on Amazon</h3>
+            <p class="step-text">Every buy button sends you straight to Amazon.com to complete checkout with your own account.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Dark Footer -->
+  <footer class="site-footer">
+    <div class="container footer-top">
+      <div class="footer-brand">
+        <span class="brand-wordmark footer-wordmark">ZALE</span>
+        <p class="footer-tagline">Get your sales at Zale's. Curated products, clean presentations, direct Amazon links.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <ul>
+          <li><button class="footer-link" data-nav-filter="All">All Deals</button></li>
+          <li><button class="footer-link" data-nav-filter="Tech">Tech</button></li>
+          <li><button class="footer-link" data-nav-filter="Outdoor & Carry">Outdoor &amp; Carry</button></li>
+          <li><button class="footer-link" data-nav-filter="Home">Home</button></li>
+          <li><button class="footer-link" data-nav-filter="Under $50">Under $50</button></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Info</h4>
+        <ul>
+          <li><a href="#how-it-works" class="footer-link">About Zale</a></li>
+          <li><a href="#catalog" class="footer-link">Today's Edit</a></li>
+          <li><button class="footer-link" id="footerSavedBtn">Saved Deals</button></li>
+        </ul>
+      </div>
+
+      <div class="footer-col footer-newsletter">
+        <h4>Weekly Drop Alerts</h4>
+        <p>Get the sharpest Amazon price drops delivered once a week.</p>
+        <form id="newsletterForm" class="newsletter-form">
+          <input type="email" id="newsletterEmail" placeholder="Email address" required aria-label="Email address" />
+          <button type="submit" class="btn btn-white">Join</button>
+        </form>
+        <p class="newsletter-msg" id="newsletterMsg" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p class="affiliate-disclosure">
+        <strong>Affiliate Disclosure:</strong> As an Amazon Associate, Zale earns from qualifying purchases. Prices and availability are subject to change on Amazon.com.
+      </p>
+      <p class="copyright">© <span id="yearSpan"></span> ZALE. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Quick View Product Presentation Modal -->
+  <div class="modal-backdrop" id="quickViewModal" hidden aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="closeModalBtn" aria-label="Close product presentation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div class="modal-grid" id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- Saved Deals Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="savedDrawer" hidden aria-hidden="true">
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-header">
+        <h3 id="drawerTitle">Saved Deals</h3>
+        <button class="icon-btn" id="closeDrawerBtn" aria-label="Close saved deals">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="savedList"></div>
+    </aside>
+  </div>
+
+  <script src="data/products.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
