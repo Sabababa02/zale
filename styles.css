@@ -6,6 +6,9 @@
   --bg: #f5f5f5;
   --bg-white: #ffffff;
   --charcoal: #222222;
+  --accent: #D92D45;
+  --accent-hover: #B91D34;
+  --accent-text: #C52239;
   --charcoal-hero: #242424;
   --studio-right: #c2c4c6;
   --tile-bg: #eaecef;
@@ -1307,4 +1310,49 @@ a {
   .search-input {
     width: 120px;
   }
+}
+
+
+/* Zale's crimson accent — reserved for savings and primary actions. */
+.hero-actions .btn,
+.hero-price-badge .badge-sale,
+.product-badge.sale,
+.amazon-cta,
+.modal-actions .btn-dark,
+.saved-buy-link {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.hero-price-badge .badge-sale {
+  padding: 2px 6px;
+  border-radius: 2px;
+}
+
+.hero-actions .btn:hover,
+.amazon-cta:hover,
+.modal-actions .btn-dark:hover,
+.saved-buy-link:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.price-current,
+.saved-item-price {
+  color: var(--accent-text);
+}
+
+.card-save-btn.saved {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.hero-actions .btn:focus-visible,
+.amazon-cta:focus-visible,
+.modal-actions .btn-dark:focus-visible,
+.saved-buy-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
 }

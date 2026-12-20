@@ -146,7 +146,7 @@
               >
                 ${heartSvg(saved)}
               </button>
-              <span class="product-badge">${p.badge}</span>
+              <span class="product-badge ${p.badgeType === "sale" ? "sale" : "editorial"}">${p.badge}</span>
             </div>
 
             <div class="product-body">
