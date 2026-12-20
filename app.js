@@ -1,4 +1,51 @@
 (() => {
+  // Synchronize the mobile headline with the crimson light in the intro video.
+  const campaign = document.querySelector('.mobile-campaign');
+  const campaignVideo = campaign?.querySelector('.mobile-campaign-video');
+  if (campaignVideo && window.matchMedia('(max-width: 820px)').matches &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      !navigator.connection?.saveData) {
+    let finished = false;
+    let frame = 0;
+    let watchdog;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      cancelAnimationFrame(frame);
+      clearTimeout(watchdog);
+      campaign.style.setProperty('--campaign-copy-opacity', '1');
+      campaign.classList.add('intro-finished');
+      campaign.classList.remove('intro-active');
+      campaignVideo.pause();
+    };
+    const sync = () => {
+      if (finished) return;
+      // Fade in over the first 0.1 seconds of intro playback.
+      const progress = Math.max(0, Math.min(1, (campaignVideo.currentTime - 1.8) / 0.1));
+      campaign.style.setProperty('--campaign-copy-opacity', String(progress));
+      frame = requestAnimationFrame(sync);
+    };
+    campaign.classList.add('intro-active');
+    campaignVideo.muted = true;
+    campaignVideo.preload = 'auto';
+    campaignVideo.addEventListener('loadedmetadata', () => {
+      if (finished) return;
+      campaignVideo.currentTime = 1.8;
+      campaignVideo.addEventListener('seeked', () => {
+        if (!finished) campaignVideo.play().catch(finish);
+      }, { once: true });
+    }, { once: true });
+    campaignVideo.src = campaignVideo.dataset.src;
+    campaignVideo.addEventListener('error', finish, { once: true });
+    campaignVideo.addEventListener('ended', finish, { once: true });
+    campaignVideo.addEventListener('playing', () => {
+      clearTimeout(watchdog);
+      watchdog = setTimeout(finish, 6500);
+    });
+    watchdog = setTimeout(finish, 4000);
+    sync();
+  }
+
   const products = window.ZALE_PRODUCTS || [];
 
   const state = {
@@ -171,6 +218,46 @@
         `;
       })
       .join("");
+  }
+
+  function initDailyDeals() {
+    const track = document.getElementById('dailyDealsTrack');
+    const prev = document.getElementById('dailyDealsPrev');
+    const next = document.getElementById('dailyDealsNext');
+    if (!track || !prev || !next) return;
+    const deals = products.filter(p => p.price < p.originalPrice && p.discountPercent > 0)
+      .sort((a, b) => b.discountPercent - a.discountPercent).slice(0, 8);
+    if (!deals.length) {
+      document.getElementById('daily-deals').hidden = true;
+      return;
+    }
+    const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+    track.innerHTML = deals.map(p => `
+      <button type="button" class="daily-deal-card" data-quick-view="${p.id}" aria-label="${p.name}, ${p.discountPercent}% off, ${money.format(p.price)}">
+        <div class="daily-deal-media">
+          <img src="${p.image}" alt="" loading="lazy" />
+          <span class="daily-deal-discount">-${p.discountPercent}%</span>
+        </div>
+        <span class="daily-deal-name">${p.name}</span>
+        <span class="daily-deal-prices"><strong>${money.format(p.price)}</strong><del>${money.format(p.originalPrice)}</del></span>
+      </button>`).join('');
+    const updateArrows = () => {
+      prev.disabled = track.scrollLeft < 2;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    };
+    const move = direction => {
+      const card = track.querySelector('.daily-deal-card');
+      track.scrollBy({ left: direction * (card.offsetWidth + 10), behavior: 'smooth' });
+    };
+    prev.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    track.addEventListener('scroll', updateArrows, { passive: true });
+    window.addEventListener('resize', updateArrows);
+    track.addEventListener('click', e => {
+      const card = e.target.closest('[data-quick-view]');
+      if (card) openQuickView(card.dataset.quickView);
+    });
+    updateArrows();
   }
 
   function setCategory(category, shouldScroll = false) {
@@ -404,7 +491,111 @@
     });
   }
 
+  function initHeroCarousel() {
+    const carousel = document.getElementById("heroCarousel");
+    if (!carousel) return;
+
+    const preferredIds = ["zale-03", "zale-01", "zale-04", "zale-02"];
+    const activeDeals = products.filter((p) => p.featured && p.image && p.price < p.originalPrice);
+    const orderedDeals = preferredIds.map((id) => activeDeals.find((p) => p.id === id)).filter(Boolean);
+    const featured = [...orderedDeals, ...activeDeals.filter((p) => !orderedDeals.includes(p))].slice(0, 4);
+    const viewDeal = document.getElementById("heroViewDeal");
+    if (!featured.length) {
+      viewDeal.hidden = true;
+      return;
+    }
+
+    const slides = document.getElementById("heroSlides");
+    const controls = document.getElementById("heroControls");
+    const dots = document.getElementById("heroDots");
+    const pauseButton = document.getElementById("heroPause");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mobileViewport = window.matchMedia("(max-width: 820px)");
+    const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    let index = 0;
+    let timer = null;
+    let paused = reducedMotion.matches;
+    let hovering = false;
+    let focused = false;
+
+    slides.replaceChildren();
+    const images = featured.map((p, i) => {
+      const img = document.createElement("img");
+      img.className = "hero-right-img";
+      img.src = p.image;
+      img.alt = p.name;
+      img.setAttribute("aria-hidden", i === 0 ? "false" : "true");
+      img.decoding = "async";
+      slides.append(img);
+      return img;
+    });
+    const dotButtons = featured.map((p, i) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "hero-dot";
+      dot.setAttribute("aria-label", `Show ${p.name}`);
+      dot.addEventListener("click", () => select(i, true));
+      dots.append(dot);
+      return dot;
+    });
+
+    function schedule() {
+      clearTimeout(timer);
+      if (featured.length > 1 && !mobileViewport.matches && !paused && !hovering && !focused && !document.hidden && quickViewModal.hidden && savedDrawer.hidden) {
+        timer = setTimeout(() => select(index + 1, false), 6500);
+      }
+    }
+
+    function select(next, announce) {
+      index = (next + featured.length) % featured.length;
+      const p = featured[index];
+      const percent = Math.round((p.originalPrice - p.price) / p.originalPrice * 100);
+      images.forEach((img, i) => {
+        img.classList.toggle("is-active", i === index);
+        img.setAttribute("aria-hidden", String(i !== index));
+      });
+      dotButtons.forEach((dot, i) => dot.setAttribute("aria-pressed", String(i === index)));
+      document.getElementById("heroCategory").textContent = p.category;
+      document.getElementById("heroName").textContent = p.name;
+      document.getElementById("heroSale").textContent = money.format(p.price);
+      document.getElementById("heroOriginal").textContent = money.format(p.originalPrice);
+      document.getElementById("heroDiscount").textContent = `${percent}% OFF`;
+      document.getElementById("heroPrice").setAttribute("aria-label", `${money.format(p.price)}, originally ${money.format(p.originalPrice)}, ${percent}% off`);
+      viewDeal.setAttribute("aria-label", `View deal for ${p.name}`);
+      if (announce) document.getElementById("heroStatus").textContent = `${p.name}, ${percent}% off. ${index + 1} of ${featured.length}.`;
+      schedule();
+    }
+
+    function updatePause() {
+      pauseButton.textContent = paused ? "▶" : "Ⅱ";
+      pauseButton.setAttribute("aria-label", paused ? "Play automatic carousel" : "Pause automatic carousel");
+      schedule();
+    }
+
+    viewDeal.addEventListener("click", () => {
+      paused = true;
+      updatePause();
+      openQuickView(featured[index].id);
+    });
+    document.getElementById("heroPrev").addEventListener("click", () => select(index - 1, true));
+    document.getElementById("heroNext").addEventListener("click", () => select(index + 1, true));
+    pauseButton.addEventListener("click", () => { paused = !paused; updatePause(); });
+    carousel.addEventListener("mouseenter", () => { hovering = true; schedule(); });
+    carousel.addEventListener("mouseleave", () => { hovering = false; schedule(); });
+    carousel.addEventListener("focusin", () => { focused = true; schedule(); });
+    carousel.addEventListener("focusout", (e) => { focused = carousel.contains(e.relatedTarget); schedule(); });
+    document.addEventListener("visibilitychange", schedule);
+    mobileViewport.addEventListener("change", schedule);
+    reducedMotion.addEventListener("change", (e) => { if (e.matches) { paused = true; updatePause(); } });
+
+    controls.hidden = featured.length < 2;
+    select(0, false);
+    updatePause();
+  }
+
   // Initial Render
   updateSavedUI();
   renderProducts();
+  initDailyDeals();
+  initHeroCarousel();
 })();

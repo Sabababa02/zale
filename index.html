@@ -16,7 +16,7 @@
   <meta name="twitter:description" content="Curated Amazon deals with clean presentations and direct Amazon checkout." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -112,8 +112,17 @@
   </div>
 
   <main>
-    <!-- Exact 50/50 Two-Color Split Hero (Dark Charcoal Left + Studio Gray Right) -->
-    <section class="hero-split" aria-label="Featured Hero">
+    <!-- Mobile-first campaign hero -->
+    <section class="mobile-campaign" aria-label="Discover Zale deals">
+      <video class="mobile-campaign-video" data-src="assets/zale-hero-mobile-intro.mp4" poster="assets/zale-hero-mobile-opening.webp" muted playsinline preload="none" aria-hidden="true"></video>
+      <div class="mobile-campaign-copy">
+        <h1><span class="mobile-campaign-kicker">POV:</span><span class="mobile-campaign-line">YOU JUST FOUND</span><span class="mobile-campaign-line">YOUR SALE AT ZALE.</span></h1>
+        <a href="#daily-deals" class="mobile-campaign-cta">Explore deals <span aria-hidden="true">&#8599;</span></a>
+      </div>
+    </section>
+
+    <!-- Featured deals carousel -->
+    <section class="hero-split" aria-label="Featured deals">
       <div class="hero-left">
         <div class="hero-left-inner">
           <p class="hero-kicker">LIMITED TIME PICKS | DIRECT ON AMAZON</p>
@@ -128,27 +137,52 @@
         </div>
       </div>
 
-      <div class="hero-right">
-        <div class="hero-price-badge" aria-label="Featured deal price $149, originally $220">
-          <span class="badge-sale">$149</span>
-          <span class="badge-orig">$220</span>
+      <div class="hero-right" id="heroCarousel" role="group" aria-roledescription="carousel" aria-label="Featured product deals">
+        <div class="hero-slides" id="heroSlides">
+          <img src="assets/prod-jacket.jpg" alt="Alpine technical shell jacket" class="hero-right-img is-active" />
         </div>
-        <img
-          src="assets/prod-jacket.jpg"
-          alt="Featured Alpine 3L Technical Shell Jacket deal"
-          class="hero-right-img"
-        />
+        <div class="hero-price-badge" id="heroPrice">
+          <span class="badge-sale" id="heroSale">$149</span>
+          <span class="badge-orig" id="heroOriginal">$220</span>
+          <span class="hero-discount" id="heroDiscount">32% OFF</span>
+        </div>
+        <div class="hero-product-panel">
+          <div class="hero-product-details">
+            <span class="hero-product-category" id="heroCategory">Outdoor &amp; Carry</span>
+            <h2 class="hero-product-name" id="heroName">Alpine 3L Technical Shell Jacket</h2>
+          </div>
+          <button class="hero-view-deal" id="heroViewDeal" type="button">View deal <span aria-hidden="true">↗</span></button>
+          <div class="hero-carousel-controls" id="heroControls" hidden>
+            <button type="button" class="hero-carousel-btn" id="heroPrev" aria-label="Previous featured deal">‹</button>
+            <div class="hero-dots" id="heroDots" role="group" aria-label="Choose a featured deal"></div>
+            <button type="button" class="hero-carousel-btn" id="heroNext" aria-label="Next featured deal">›</button>
+            <button type="button" class="hero-carousel-btn hero-pause" id="heroPause" aria-label="Pause automatic carousel">Ⅱ</button>
+          </div>
+        </div>
+        <span id="heroStatus" class="sr-only" aria-live="polite"></span>
       </div>
     </section>
 
-    <!-- Editorial Intro Band (Light Gray #F5F5F5) -->
-    <section class="promo-band" id="catalog">
+    <!-- Today's largest discounts -->
+    <section class="promo-band daily-deals" id="daily-deals" aria-labelledby="dailyDealsHeading">
       <div class="container promo-band-inner">
         <div class="promo-band-copy">
-          <p class="mono-kicker">TODAY'S CURATED EDIT | UPDATED DAILY</p>
-          <h2 class="promo-band-title">Hand-picked Amazon deals, presented cleanly.</h2>
+          <h2 class="promo-band-title" id="dailyDealsHeading">Today's biggest <span>DEALS</span></h2>
         </div>
-        <div class="promo-band-action">
+        <div class="daily-deal-controls">
+          <button type="button" class="daily-deal-arrow" id="dailyDealsPrev" aria-label="Previous deals">&#8592;</button>
+          <button type="button" class="daily-deal-arrow" id="dailyDealsNext" aria-label="Next deals">&#8594;</button>
+        </div>
+      </div>
+      <div class="container daily-deals-wrap">
+        <div class="daily-deals-track" id="dailyDealsTrack" tabindex="0" aria-label="Biggest deals, scroll horizontally"></div>
+      </div>
+    </section>
+
+    <!-- Product Grid Section -->
+    <section class="catalog-section" id="catalog" aria-label="Curated products">
+      <div class="container">
+        <div class="catalog-sort-row">
           <label class="sort-wrap">
             <span class="sr-only">Sort products</span>
             <select id="sortSelect" class="sort-select">
@@ -159,12 +193,6 @@
             </select>
           </label>
         </div>
-      </div>
-    </section>
-
-    <!-- Product Grid Section (Tight North Face Spacing) -->
-    <section class="catalog-section" aria-label="Curated products">
-      <div class="container">
         <!-- Category Tabs + Count -->
         <div class="catalog-toolbar">
           <div class="filter-tabs" role="tablist" aria-label="Filter products by category">
