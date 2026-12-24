@@ -3,6 +3,63 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const connection = navigator.connection;
+      if (new URLSearchParams(location.search).has('category')) {
+        root.classList.add('category-page');
+        window.zaleIntroChoice = Promise.resolve('static');
+        return;
+      }
+      const select = quality => {
+        root.dataset.heroQuality = quality;
+        return quality;
+      };
+      const preload = href => {
+        const link = document.createElement('link');
+        link.rel = 'preload'; link.as = 'image'; link.href = href; link.fetchPriority = 'high';
+        document.head.append(link);
+      };
+      if (!matchMedia('(max-width: 820px)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches || connection?.saveData || ['slow-2g', '2g'].includes(connection?.effectiveType) || (connection?.downlink > 0 && connection.downlink < .5)) {
+        window.zaleIntroChoice = Promise.resolve(select('static'));
+        return;
+      }
+      root.classList.add('mobile-intro-eligible');
+      const opening = 'assets/zale-hero-opening-fast.webp';
+      if (connection && Number.isFinite(connection.downlink) && connection.effectiveType) {
+        const high = connection.effectiveType === '4g' && connection.downlink >= 6 && Number.isFinite(connection.rtt) && connection.rtt <= 150;
+        if (high) root.classList.add('hero-opening-hd');
+        preload(high ? 'assets/zale-hero-opening-hd.webp' : opening);
+        window.zaleIntroChoice = Promise.resolve(select(high ? 'hd' : 'fast'));
+        return;
+      }
+      // Reuse the already-needed opening image; don't download a test file.
+      window.zaleIntroChoice = new Promise(resolve => {
+        let settled = false;
+        const decide = quality => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(select(quality));
+        };
+        const timer = setTimeout(() => decide('fast'), 250);
+        const image = new Image();
+        image.fetchPriority = 'high';
+        image.onload = () => {
+          const url = new URL(opening, document.baseURI).href;
+          const entries = performance.getEntriesByName(url, 'resource');
+          const entry = entries[entries.length - 1];
+          // Cached or unavailable timing is not proof of fast internet.
+          const downloadMs = entry ? entry.responseEnd - entry.responseStart : 0;
+          const mbps = entry && downloadMs > 0 ? entry.encodedBodySize * 8 / (downloadMs * 1000) : 0;
+          decide(entry && entry.transferSize > 0 && entry.duration <= 180 && mbps >= 4 ? 'hd' : 'fast');
+        };
+        image.onerror = () => decide('fast');
+        image.src = opening;
+      });
+    })();
+  </script>
   <title>ZALE — Get Your Sales at Zale's</title>
   <meta name="description" content="Get your sales at Zale's. Curated Amazon finds with clean presentations and direct Amazon checkout." />
   <link rel="canonical" href="https://zale.sale/" />
@@ -25,7 +82,7 @@
     <div class="container utility-inner">
       <div class="utility-left">
         <a href="#catalog" class="utility-tag">AMAZON EDIT</a>
-        <a href="#how-it-works" class="utility-tag">DAILY DROPS</a>
+        <a href="index.html#daily-deals" class="utility-tag">DAILY DROPS</a>
       </div>
       <div class="utility-center">
         <span>Curated Amazon deals updated daily — direct checkout on Amazon.</span>
@@ -41,16 +98,17 @@
   <header class="site-header" id="top">
     <div class="container header-inner">
       <!-- Plain Wordmark Placeholder (Logo removed for now) -->
-      <a href="#top" class="brand-wordmark" aria-label="Zale Home">ZALE</a>
+      <a href="index.html" class="brand-wordmark" aria-label="Zale Home">ZALE</a>
 
       <!-- Centered Sentence-Case Nav Links -->
       <nav class="main-nav" aria-label="Primary navigation">
         <button class="nav-link active" data-nav-filter="All">Shop All</button>
-        <button class="nav-link" data-nav-filter="Tech">Tech</button>
-        <button class="nav-link" data-nav-filter="Outdoor & Carry">Outdoor &amp; Carry</button>
-        <button class="nav-link" data-nav-filter="Home">Home</button>
-        <button class="nav-link" data-nav-filter="Under $50">Under $50</button>
-        <a href="#how-it-works" class="nav-link">About Zale</a>
+        <button class="nav-link" data-nav-filter="mens-fashion">For Men</button>
+        <button class="nav-link" data-nav-filter="womens-fashion">For Women</button>
+        <button class="nav-link" data-nav-filter="accessories">Accessories</button>
+        <button class="nav-link" data-nav-filter="home-living">Home &amp; Living</button>
+        <button class="nav-link" data-nav-filter="fitness-gym">Fitness &amp; Gym</button>
+        <button class="nav-link" data-nav-filter="tech">Tech</button>
       </nav>
 
       <!-- Right Utility Icons -->
@@ -76,7 +134,7 @@
           <span class="saved-badge" id="savedCount">0</span>
         </button>
 
-        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu" aria-expanded="false">
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -87,16 +145,30 @@
     </div>
 
     <!-- Mobile Navigation Drawer -->
-    <div class="mobile-nav" id="mobileNav" hidden>
-      <div class="container mobile-nav-inner">
-        <button class="mobile-nav-link" data-nav-filter="All">Shop All</button>
-        <button class="mobile-nav-link" data-nav-filter="Tech">Tech</button>
-        <button class="mobile-nav-link" data-nav-filter="Outdoor & Carry">Outdoor &amp; Carry</button>
-        <button class="mobile-nav-link" data-nav-filter="Home">Home</button>
-        <button class="mobile-nav-link" data-nav-filter="Under $50">Under $50</button>
-        <a href="#how-it-works" class="mobile-nav-link">About Zale</a>
+    <dialog class="mobile-nav" id="mobileNav" aria-labelledby="mobileNavTitle">
+      <div class="mobile-nav-inner">
+        <div class="mobile-nav-header">
+          <h2 id="mobileNavTitle" class="brand-wordmark">ZALE</h2>
+          <button type="button" class="icon-btn mobile-nav-close" id="closeMobileNav" aria-label="Close menu" autofocus>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <a href="index.html#daily-deals" class="mobile-nav-feature" id="mobileDailyDeals">Today's DEALS <span aria-hidden="true">&#8599;</span></a>
+        <nav class="mobile-nav-categories" aria-label="Deal categories">
+          <button class="mobile-nav-link" data-nav-filter="All">All Deals</button>
+          <button class="mobile-nav-link" data-nav-filter="mens-fashion">For Men</button>
+        <button class="mobile-nav-link" data-nav-filter="womens-fashion">For Women</button>
+        <button class="mobile-nav-link" data-nav-filter="accessories">Accessories</button>
+        <button class="mobile-nav-link" data-nav-filter="home-living">Home &amp; Living</button>
+        <button class="mobile-nav-link" data-nav-filter="fitness-gym">Fitness &amp; Gym</button>
+        <button class="mobile-nav-link" data-nav-filter="tech">Tech</button>
+        </nav>
+        <button type="button" class="mobile-nav-saved" id="mobileNavSaved">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>
+          Saved Deals
+        </button>
       </div>
-    </div>
+    </dialog>
   </header>
 
   <!-- Sub-Header Strip (Exact North Face Style) -->
@@ -104,8 +176,8 @@
     <div class="container sub-header-inner">
       <span class="sub-header-tagline">CURATED AMAZON FINDS</span>
       <div class="sub-header-pills">
-        <button class="dark-pill-btn" data-nav-filter="Tech">Best Tech</button>
-        <button class="dark-pill-btn" data-nav-filter="Outdoor & Carry">Top Gear</button>
+        <button class="dark-pill-btn" data-nav-filter="tech">Best Tech</button>
+        <button class="dark-pill-btn" data-nav-filter="accessories">Accessories</button>
         <button class="dark-pill-btn" data-nav-filter="Under $50">Under $50 Deals</button>
       </div>
     </div>
@@ -114,7 +186,8 @@
   <main>
     <!-- Mobile-first campaign hero -->
     <section class="mobile-campaign" aria-label="Discover Zale deals">
-      <video class="mobile-campaign-video" data-src="assets/zale-hero-mobile-intro.mp4" poster="assets/zale-hero-mobile-opening.webp" muted playsinline preload="none" aria-hidden="true"></video>
+      <video class="mobile-campaign-video" data-src="assets/zale-hero-mobile-fast.mp4" data-src-hd="assets/zale-hero-mobile-hd.mp4" muted playsinline preload="none" aria-hidden="true"></video>
+      <script>{ const v = document.currentScript.previousElementSibling; window.zaleIntroChoice?.then(quality => { if (quality !== 'static') { v.preload = 'auto'; if (!v.getAttribute('src')) v.src = quality === 'hd' ? v.dataset.srcHd : v.dataset.src; } }); }</script>
       <div class="mobile-campaign-copy">
         <h1><span class="mobile-campaign-kicker">POV:</span><span class="mobile-campaign-line">YOU JUST FOUND</span><span class="mobile-campaign-line">YOUR SALE AT ZALE.</span></h1>
         <a href="#daily-deals" class="mobile-campaign-cta">Explore deals <span aria-hidden="true">&#8599;</span></a>
@@ -139,17 +212,17 @@
 
       <div class="hero-right" id="heroCarousel" role="group" aria-roledescription="carousel" aria-label="Featured product deals">
         <div class="hero-slides" id="heroSlides">
-          <img src="assets/prod-jacket.jpg" alt="Alpine technical shell jacket" class="hero-right-img is-active" />
+          <img src="assets/category-womens-fashion.webp" alt="For Women category artwork" class="hero-right-img is-active" loading="lazy" />
         </div>
         <div class="hero-price-badge" id="heroPrice">
-          <span class="badge-sale" id="heroSale">$149</span>
-          <span class="badge-orig" id="heroOriginal">$220</span>
-          <span class="hero-discount" id="heroDiscount">32% OFF</span>
+          <span class="badge-sale" id="heroSale">Check price on Amazon</span>
+          <span class="badge-orig" id="heroOriginal"></span>
+          <span class="hero-discount" id="heroDiscount">Category artwork</span>
         </div>
         <div class="hero-product-panel">
           <div class="hero-product-details">
-            <span class="hero-product-category" id="heroCategory">Outdoor &amp; Carry</span>
-            <h2 class="hero-product-name" id="heroName">Alpine 3L Technical Shell Jacket</h2>
+            <span class="hero-product-category" id="heroCategory">For Women</span>
+            <h2 class="hero-product-name" id="heroName">Columbia Women’s Suttle Mountain Jacket</h2>
           </div>
           <button class="hero-view-deal" id="heroViewDeal" type="button">View deal <span aria-hidden="true">↗</span></button>
           <div class="hero-carousel-controls" id="heroControls" hidden>
@@ -163,11 +236,34 @@
       </div>
     </section>
 
+    <!-- Category editorial: shared by the six category pages -->
+    <section id="categoryEditorial" class="category-editorial" hidden aria-labelledby="categoryHeroHeading">
+      <div class="category-editorial-hero">
+        <img id="categoryHeroImage" alt="" width="480" height="480" decoding="async" />
+        <div class="container category-hero-copy">
+          <p id="categoryHeroKicker"></p>
+          <h1 id="categoryHeroHeading"><span id="categoryHeroLine"></span><strong id="categoryHeroAccent"></strong></h1>
+        </div>
+      </div>
+      <div class="container category-edit-body">
+        <div class="category-section-heading">
+          <h2>Today's <span>DEALS</span></h2>
+          <div class="category-deal-arrows">
+            <button class="daily-deal-arrow" type="button" id="categoryDealsPrev" aria-label="Previous category deals">&#8592;</button>
+            <button class="daily-deal-arrow" type="button" id="categoryDealsNext" aria-label="Next category deals">&#8594;</button>
+          </div>
+        </div>
+        <p class="category-preview-note">Current prices and product photos are available on Amazon.</p>
+        <div id="categoryDealsTrack" class="daily-deals-track category-deals-track" tabindex="0" aria-label="Selected deals in this category"></div>
+        <p id="categoryDealsEmpty" class="category-deals-empty" hidden>No deals in this category yet. Check back soon.</p>
+      </div>
+    </section>
+
     <!-- Today's largest discounts -->
     <section class="promo-band daily-deals" id="daily-deals" aria-labelledby="dailyDealsHeading">
       <div class="container promo-band-inner">
         <div class="promo-band-copy">
-          <h2 class="promo-band-title" id="dailyDealsHeading">Today's biggest <span>DEALS</span></h2>
+          <h2 class="promo-band-title" id="dailyDealsHeading">Today's <span>DEALS</span></h2>
         </div>
         <div class="daily-deal-controls">
           <button type="button" class="daily-deal-arrow" id="dailyDealsPrev" aria-label="Previous deals">&#8592;</button>
@@ -175,34 +271,74 @@
         </div>
       </div>
       <div class="container daily-deals-wrap">
-        <div class="daily-deals-track" id="dailyDealsTrack" tabindex="0" aria-label="Biggest deals, scroll horizontally"></div>
+        <div class="daily-deals-track" id="dailyDealsTrack" tabindex="0" aria-label="Selected deals, scroll horizontally"></div>
       </div>
     </section>
 
-    <!-- Product Grid Section -->
-    <section class="catalog-section" id="catalog" aria-label="Curated products">
+    <!-- Shop by category and category detail views -->
+    <section class="catalog-section" id="catalog" aria-label="Shop deals">
       <div class="container">
-        <div class="catalog-sort-row">
-          <label class="sort-wrap">
+        <div id="categoryGridSection">
+          <h2 class="category-heading">Shop by category</h2>
+          <div class="category-grid">
+            <a class="category-card" href="?category=mens-fashion">
+              <img src="assets/category-mens-fashion.webp" alt="" width="480" height="480" loading="lazy" decoding="async" fetchpriority="low" />
+              <span>For Men</span>
+            </a>
+            <a class="category-card" href="?category=womens-fashion">
+              <img src="assets/category-womens-fashion.webp" alt="" width="480" height="480" loading="lazy" decoding="async" fetchpriority="low" />
+              <span>For Women</span>
+            </a>
+            <a class="category-card" href="?category=accessories">
+              <img src="assets/category-accessories.webp" alt="" width="480" height="480" loading="lazy" decoding="async" fetchpriority="low" />
+              <span>Accessories</span>
+            </a>
+            <a class="category-card" href="?category=home-living">
+              <img src="assets/category-home-living.webp" alt="" width="480" height="480" loading="lazy" decoding="async" fetchpriority="low" />
+              <span>Home &amp; Living</span>
+            </a>
+            <a class="category-card" href="?category=fitness-gym">
+              <img src="assets/category-fitness-gym.webp" alt="" width="480" height="480" loading="lazy" decoding="async" fetchpriority="low" />
+              <span>Fitness &amp; Gym</span>
+            </a>
+            <a class="category-card" href="?category=tech">
+              <img src="assets/category-tech.webp" alt="" width="480" height="480" loading="lazy" decoding="async" fetchpriority="low" />
+              <span>Tech</span>
+            </a>
+          </div>
+        </div>
+        <div id="productCatalog" hidden>
+          <a class="category-back" href="index.html#catalog">&#8592; Shop by category</a>
+          <h2 class="category-heading" id="catalogHeading">All Deals</h2>
+          <div class="catalog-sort-row">
+          <label class="category-wrap catalog-control">
+            <span class="sr-only">Filter by category</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M6 12h12m-9 6h6" /></svg>
+            <select id="categorySelect" class="sort-select">
+              <option value="All">All categories</option>
+              <option value="mens-fashion">For Men</option>
+              <option value="womens-fashion">For Women</option>
+              <option value="accessories">Accessories</option>
+              <option value="home-living">Home &amp; Living</option>
+              <option value="fitness-gym">Fitness &amp; Gym</option>
+              <option value="tech">Tech</option>
+              <option value="Under $50">Under $50</option>
+            </select>
+          </label>
+          <label class="sort-wrap catalog-control">
             <span class="sr-only">Sort products</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4m-4 12 4 4 4-4" /></svg>
             <select id="sortSelect" class="sort-select">
-              <option value="featured">Sort: Featured</option>
-              <option value="discount">Sort: Biggest Discount</option>
-              <option value="price-asc">Sort: Price Low to High</option>
-              <option value="price-desc">Sort: Price High to Low</option>
+              <option value="discount" disabled>Biggest discount (coming later)</option>
+              <option value="featured" selected>Featured</option>
+              <option value="price-asc" disabled>Price: Low to high</option>
+              <option value="price-desc" disabled>Price: High to low</option>
             </select>
           </label>
         </div>
         <!-- Category Tabs + Count -->
         <div class="catalog-toolbar">
-          <div class="filter-tabs" role="tablist" aria-label="Filter products by category">
-            <button class="filter-tab active" data-filter="All" role="tab" aria-selected="true">All Deals</button>
-            <button class="filter-tab" data-filter="Tech" role="tab" aria-selected="false">Tech</button>
-            <button class="filter-tab" data-filter="Outdoor & Carry" role="tab" aria-selected="false">Outdoor &amp; Carry</button>
-            <button class="filter-tab" data-filter="Home" role="tab" aria-selected="false">Home</button>
-            <button class="filter-tab" data-filter="Under $50" role="tab" aria-selected="false">Under $50</button>
-          </div>
-          <span class="results-count" id="resultsCount">8 products</span>
+          <span class="results-count" id="resultsCount" aria-live="polite">8 deals</span>
         </div>
 
         <!-- Tight-Gap Product Grid -->
@@ -210,55 +346,34 @@
 
         <!-- Empty State -->
         <div class="empty-state" id="emptyState" hidden>
-          <h3>No matching finds</h3>
-          <p>Try clearing your search or switching categories to view all active Zale deals.</p>
+          <h3 id="emptyTitle">No deals yet</h3>
+          <p id="emptyCopy">Check back for new deals.</p>
           <button class="btn btn-dark" id="resetFiltersBtn">Show All Deals</button>
         </div>
-      </div>
-    </section>
-
-    <!-- Full-Bleed Alpine Banner Strip (TNF XPLR Pass Style) -->
-    <section class="feature-strip" aria-label="Direct Amazon Checkout">
-      <img src="assets/hero-left.jpg" alt="Alpine dusk backdrop" class="feature-strip-bg" loading="lazy" />
-      <div class="feature-strip-scrim" aria-hidden="true"></div>
-      <div class="container feature-strip-inner">
-        <div class="feature-strip-copy">
-          <p class="mono-kicker mono-kicker--light">ZERO MIDDLEMAN · AMAZON PRIME ELIGIBLE</p>
-          <h2 class="feature-strip-title">Browse clean on Zale.<br />Check out fast on Amazon.</h2>
-          <p class="feature-strip-sub">Every product links directly to Amazon so you get full buyer protection and fast shipping.</p>
-        </div>
-        <div class="feature-strip-actions">
-          <button class="btn btn-outline-white" data-nav-filter="All">Browse All Deals</button>
-          <button class="btn btn-outline-white" data-nav-filter="Under $50">Under $50</button>
         </div>
       </div>
     </section>
 
-    <!-- How It Works Section -->
-    <section class="how-section" id="how-it-works" aria-labelledby="howHeading">
+    <!-- Visitor feedback -->
+    <section class="feedback-section" id="feedback" aria-labelledby="feedbackHeading">
       <div class="container">
-        <p class="mono-kicker">HOW IT WORKS</p>
-        <h2 id="howHeading" class="how-heading">Simple curated shopping.</h2>
-
-        <div class="steps-grid">
-          <div class="step-card">
-            <span class="step-num">01</span>
-            <h3 class="step-title">Hand-Picked Daily</h3>
-            <p class="step-text">We filter out thousands of noisy listings and feature only high-rated items with real discounts.</p>
+        <div class="feedback-panel">
+          <div class="feedback-intro">
+            <h2 id="feedbackHeading">YOUR <span>IDEA</span> COULD BE IN OUR NEXT <span>VIDEO.</span></h2>
+            <p>Tell us how we can improve our website. Your idea could be featured in a video on our social media, where we show how we put it into action.</p>
           </div>
-          <div class="step-card">
-            <span class="step-num">02</span>
-            <h3 class="step-title">Clean Presentations</h3>
-            <p class="step-text">Click any product to see studio visuals, key specs, and Zale's quick take before buying.</p>
-          </div>
-          <div class="step-card">
-            <span class="step-num">03</span>
-            <h3 class="step-title">Buy on Amazon</h3>
-            <p class="step-text">Every buy button sends you straight to Amazon.com to complete checkout with your own account.</p>
-          </div>
+          <form id="feedbackForm" class="feedback-form">
+            <label for="feedbackMessage" class="feedback-label">What would you improve?</label>
+            <textarea id="feedbackMessage" name="feedback" required rows="3" maxlength="1500" placeholder="Be honest. We’re listening."></textarea>
+            <label class="feedback-consent"><input type="checkbox" name="videoConsent" /><span>You may feature my feedback in a video.</span></label>
+            <button class="feedback-submit" type="submit">Send feedback</button>
+            <p class="feedback-notice">Preview only — feedback is saved on this device.</p>
+            <p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite" hidden></p>
+          </form>
         </div>
       </div>
     </section>
+
   </main>
 
   <!-- Minimal Dark Footer -->
@@ -273,18 +388,19 @@
         <h4>Shop</h4>
         <ul>
           <li><button class="footer-link" data-nav-filter="All">All Deals</button></li>
-          <li><button class="footer-link" data-nav-filter="Tech">Tech</button></li>
-          <li><button class="footer-link" data-nav-filter="Outdoor & Carry">Outdoor &amp; Carry</button></li>
-          <li><button class="footer-link" data-nav-filter="Home">Home</button></li>
-          <li><button class="footer-link" data-nav-filter="Under $50">Under $50</button></li>
+          <li><button class="footer-link" data-nav-filter="mens-fashion">For Men</button></li>
+          <li><button class="footer-link" data-nav-filter="womens-fashion">For Women</button></li>
+          <li><button class="footer-link" data-nav-filter="accessories">Accessories</button></li>
+          <li><button class="footer-link" data-nav-filter="home-living">Home &amp; Living</button></li>
+          <li><button class="footer-link" data-nav-filter="fitness-gym">Fitness &amp; Gym</button></li>
+          <li><button class="footer-link" data-nav-filter="tech">Tech</button></li>
         </ul>
       </div>
 
       <div class="footer-col">
         <h4>Info</h4>
         <ul>
-          <li><a href="#how-it-works" class="footer-link">About Zale</a></li>
-          <li><a href="#catalog" class="footer-link">Today's Edit</a></li>
+          <li><a href="index.html#daily-deals" class="footer-link">Today's Edit</a></li>
           <li><button class="footer-link" id="footerSavedBtn">Saved Deals</button></li>
         </ul>
       </div>
@@ -338,6 +454,7 @@
   </div>
 
   <script src="data/products.js"></script>
+  <script src="data/preview-products.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
